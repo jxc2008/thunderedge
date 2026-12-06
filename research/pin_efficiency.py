@@ -5,6 +5,7 @@
   - log loss and Brier of the close vs a coin flip;
   - calibration: logit P(A wins) = a + b * logit(p_close)  (b = 1, a = 0 if calibrated);
   - reliability by close-probability bucket (favourite's side).
+Also writes cache/pin_close_2026_shin.json (gitignored) = Shin close P(team1) by match_id.
 Usage: python -m research.pin_efficiency
 """
 from __future__ import annotations
@@ -90,6 +91,10 @@ def main() -> None:
     for k, pin in pins.items():
         res[k] = summarize(rows_for(ms, pin))
     OUT.write_text(json.dumps(res, indent=1))
+    # local-only (gitignored cache; derived from OddsPapi data): Shin close P(team1) per match, for the
+    # pricing repo's strength timeline benchmark
+    (SH.H.CACHE / "pin_close_2026_shin.json").write_text(json.dumps(
+        {str(r["match_id"]): r["p"] for r in rows_for(ms, pins["shin"])}))
     for k in pins:
         r = res[k]
         f = {x: (round(r[x]["est"], 4), round(r[x]["lo"], 4), round(r[x]["hi"], 4))
